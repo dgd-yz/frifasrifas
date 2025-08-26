@@ -28,10 +28,9 @@ class SecurityConfiguration {
     companion object {
         val ENDPOINTS_WITH_AUTHENTICATION_NOT_REQUIRED = arrayOf(
             "/login", //url que usaremos para fazer login
-            "/create", //url que usaremos para criar um usuário
+            "/register", //url que usaremos para criar um usuário
             "/uploads/**",
-            "**",
-            "/helloworld"
+            "/helloworld",
         )
         // Endpoints que requerem autenticação para serem acessados
         val ENDPOINTS_WITH_AUTHENTICATION_REQUIRED = arrayOf(
@@ -41,7 +40,7 @@ class SecurityConfiguration {
         val ENDPOINTS_USER: Array<String> = emptyArray()
         // Endpoints que só podem ser acessador por usuários com permissão de administrador
         val ENDPOINTS_ADMIN = arrayOf(
-            "/",
+            "/admin",
         )
     }
 
@@ -52,14 +51,32 @@ class SecurityConfiguration {
             .sessionManagement {
                 it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Configura a política de criação de sessão como stateless
             }
-            .authorizeHttpRequests{authorize ->
+            .authorizeHttpRequests { authorize ->
                 authorize
-                    .requestMatchers("/**").permitAll()
-                    .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_NOT_REQUIRED).permitAll() // Permitir acesso livre primeiro
-                    .requestMatchers(*ENDPOINTS_ADMIN).hasRole("ADMINISTRATOR") // Definir acesso administrativo
-                    .requestMatchers(*ENDPOINTS_USER).hasRole("USER") // Definir acesso do usuário
-                    .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_REQUIRED).authenticated() // Autenticação para todos os outros endpoints restritos
+                    // Swagger e docs abertos
+                    .requestMatchers(
+                        "/swagger-ui.html",
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/v3/api-docs.yaml",
+                        "/webjars/**"
+                    ).permitAll()
+
+                    // Endpoints públicos
+                    .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_NOT_REQUIRED).permitAll()
+
+                    // Endpoints administrativos
+                    .requestMatchers(*ENDPOINTS_ADMIN).hasRole("ADMINISTRATOR")
+
+                    // Endpoints usuário comum
+                    .requestMatchers(*ENDPOINTS_USER).hasRole("USER")
+
+                    // Endpoints que exigem token
+                    .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_REQUIRED).authenticated()
+
+                    // Tudo que não for listado acima → negado
                     .anyRequest().denyAll()
+
             }
             .exceptionHandling {
                 it.authenticationEntryPoint(unauthorizedHandler)
@@ -77,9 +94,5 @@ class SecurityConfiguration {
 
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
-
-
-
-
 
 }

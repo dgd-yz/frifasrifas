@@ -1,12 +1,8 @@
 package br.com.dgdlabs.frifasrifas.Services
 
-import br.com.dgdlabs.frifasrifas.Dto.RaffleCreateRequest
-import br.com.dgdlabs.frifasrifas.Dto.RaffleResponse
 import br.com.dgdlabs.frifasrifas.Repository.RaffleRepository
 import br.com.dgdlabs.frifasrifas.Repository.UserRepository
 import org.springframework.stereotype.Service
-import br.com.dgdlabs.frifasrifas.Models.Raffle
-import br.com.dgdlabs.frifasrifas.Models.RaffleStatus
 
 @Service
 class RaffleService(

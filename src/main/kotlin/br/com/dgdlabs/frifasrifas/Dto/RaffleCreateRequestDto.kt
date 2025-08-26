@@ -2,7 +2,7 @@ package br.com.dgdlabs.frifasrifas.Dto
 
 import java.util.UUID
 
-data class RaffleCreateRequest (
+data class RaffleCreateRequestDto (
     val title: String,
     val description: String,
     val pointValue: Double,

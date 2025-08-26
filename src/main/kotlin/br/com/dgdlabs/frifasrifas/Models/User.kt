@@ -31,6 +31,8 @@ data class User(
     @Column(unique = true)
     val email: String,
 
+    var imageUrl: String? = null,
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_roles",
