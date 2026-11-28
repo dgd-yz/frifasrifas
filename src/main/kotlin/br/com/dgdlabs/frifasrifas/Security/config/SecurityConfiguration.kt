@@ -68,14 +68,11 @@ class SecurityConfiguration {
                     // Endpoints administrativos
                     .requestMatchers(*ENDPOINTS_ADMIN).hasRole("ADMINISTRATOR")
 
-                    // Endpoints usuário comum
-                    .requestMatchers(*ENDPOINTS_USER).hasRole("USER")
-
                     // Endpoints que exigem token
                     .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_REQUIRED).authenticated()
 
-                    // Tudo que não for listado acima → negado
-                    .anyRequest().denyAll()
+                    // Tudo que não for listado acima - exige autenticação
+                    .anyRequest().authenticated()
 
             }
             .exceptionHandling {

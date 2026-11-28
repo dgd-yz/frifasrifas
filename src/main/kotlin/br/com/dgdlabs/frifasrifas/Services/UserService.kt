@@ -4,11 +4,10 @@ import br.com.dgdlabs.frifasrifas.Dto.RecoveryJwtTokenDto
 import br.com.dgdlabs.frifasrifas.Dto.UserCreateDto
 import br.com.dgdlabs.frifasrifas.Dto.UserLoginDto
 import br.com.dgdlabs.frifasrifas.Mapper.RecoveryUserDtoMapper
-import br.com.dgdlabs.frifasrifas.Models.Role
 import br.com.dgdlabs.frifasrifas.Models.User
+import br.com.dgdlabs.frifasrifas.Repository.RoleRepository
 import br.com.dgdlabs.frifasrifas.Repository.UserRepository
 import br.com.dgdlabs.frifasrifas.Security.authentication.JwtTokenService
-import br.com.dgdlabs.frifasrifas.Security.config.SecurityConfiguration
 import br.com.dgdlabs.frifasrifas.Security.userdetails.UserDetailsImpl
 import br.com.dgdlabs.frifasrifas.Util.FileUtil
 import com.auth0.jwt.exceptions.JWTVerificationException
@@ -18,14 +17,16 @@ import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 
 @Service
 class UserService(
     private val userRepository: UserRepository,
+    private val roleRepository: RoleRepository,
     private val recoveryUserDtoMapper: RecoveryUserDtoMapper,
-    private val securityConfiguration: SecurityConfiguration
+    private val passwordEncoder: PasswordEncoder
 ) {
 
     @Autowired
@@ -97,7 +98,8 @@ class UserService(
 
     // Salva novo usuário, processando upload de imagem se fornecido
     fun saveUser(userDto: UserCreateDto, file: MultipartFile?) {
-        val role = Role(id = 1, name = "ROLE_USER")
+        val role = roleRepository.findByName("ROLE_USER")
+            ?: throw IllegalStateException("Perfil ROLE_USER não encontrado no banco de dados")
         var imageUrlfile: String? = null
         if (file != null && !file.isEmpty) {
             val fileUtil = FileUtil.create()
@@ -106,7 +108,7 @@ class UserService(
         val user = User(
             name = userDto.name,
             email = userDto.email,
-            password = userDto.password,
+            password = passwordEncoder.encode(userDto.password),
             imageUrl = imageUrlfile,
             roles = mutableListOf(role)
         )

@@ -16,7 +16,7 @@ import org.hibernate.type.SqlTypes
 import java.util.*
 
 @Entity
-// @Table(name = "user")
+@Table(name = "`user`")
 data class User(
     @Id
     @GeneratedValue

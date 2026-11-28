@@ -19,27 +19,27 @@ data class Raffle(
     @GeneratedValue
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(columnDefinition = "CHAR(36)")
-    val id: String? = null,
+    val id: UUID? = null,
 
 
     val title: String,
     val description: String,
-    // The value of each point in the raffle
+    // Valor de cada ponto na rifa em Reais
     val pointValue: Double,
-    // The total number of points available in the raffle
+    // Total de pontos dispovivél n momento
     val pointQuantity: Int,
-    // The total number of points that can be purchased by a user
+    // Quantidade de ganhadores/premios
     val prizeQuantity: Int,
-    // Image of the rewards
+    // Imagem do premio
     val imageUrl: String?,
-    // The link to the payment system for purchasing points
+    // Link de pagamento, Inicialmente um link de banco cirado pelo usuario,
+    // mas futuramente a ideia é que seja integrado com alguma plaforma
     val paymentLink: String,
-    // Contact to validate the raffle
+    // Numero do telefone para o comprador enviar o comprovate de pagamento
     val contactPhone: String,
 
     val endDate: Date? = null,
 
-    // Status of the raffle
     @Enumerated(EnumType.STRING)
     var status: RaffleStatus = RaffleStatus.PENDING,
 
