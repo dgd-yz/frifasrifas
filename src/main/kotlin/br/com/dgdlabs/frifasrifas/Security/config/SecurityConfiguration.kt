@@ -5,6 +5,7 @@ import br.com.dgdlabs.frifasrifas.Security.config.JwtAuthenticationEntryPoint
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -30,7 +31,6 @@ class SecurityConfiguration {
             "/login", //url que usaremos para fazer login
             "/register", //url que usaremos para criar um usuário
             "/uploads/**",
-            "/helloworld",
         )
         // Endpoints que requerem autenticação para serem acessados
         val ENDPOINTS_WITH_AUTHENTICATION_REQUIRED = arrayOf(
@@ -57,13 +57,21 @@ class SecurityConfiguration {
                     .requestMatchers(
                         "/swagger-ui.html",
                         "/swagger-ui/**",
+                        "/v3/api-docs",
                         "/v3/api-docs/**",
                         "/v3/api-docs.yaml",
+                        "/swagger-resources/**",
                         "/webjars/**"
                     ).permitAll()
 
                     // Endpoints públicos
                     .requestMatchers(*ENDPOINTS_WITH_AUTHENTICATION_NOT_REQUIRED).permitAll()
+
+                    // Regras RBAC para /raffles por verbo HTTP
+                    .requestMatchers(HttpMethod.GET, "/raffles/**").hasAnyRole("USER", "OPERADOR", "ADMINISTRATOR")
+                    .requestMatchers(HttpMethod.POST, "/raffles/**").hasAnyRole("USER", "OPERADOR", "ADMINISTRATOR")
+                    .requestMatchers(HttpMethod.PUT, "/raffles/**").hasAnyRole("OPERADOR", "ADMINISTRATOR")
+                    .requestMatchers(HttpMethod.DELETE, "/raffles/**").hasRole("ADMINISTRATOR")
 
                     // Endpoints administrativos
                     .requestMatchers(*ENDPOINTS_ADMIN).hasRole("ADMINISTRATOR")
